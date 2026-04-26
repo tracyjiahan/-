@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中医九大体质辨识系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8B4513;
+            --primary-light: #D2691E;
+            --secondary: #2E8B57;
+            --accent: #CD853F;
+            --bg-cream: #FDF5E6;
+            --bg-paper: #FFFAF0;
+            --text-dark: #3E2723;
+            --text-medium: #5D4037;
+            --border: #D7CCC8;
+            --shadow: rgba(139, 69, 19, 0.15);
+            --pinghe: #2E7D32;
+            --yangxu: #1565C0;
+            --yinxu: #C62828;
+            --qixu: #F9A825;
+            --tanshi: #6D4C41;
+            --shire: #E65100;
+            --xueyu: #AD1457;
+            --tebing: #00838F;
+            --qiyu: #5E35B1;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+            background: linear-gradient(135deg, #FDF5E6 0%, #F5E6D3 100%);
+            color: var(--text-dark);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "☯";
+            position: absolute;
+            font-size: 200px;
+            opacity: 0.08;
+            right: -30px;
+            top: -40px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 4px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .intro-card {
+            background: var(--bg-paper);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .intro-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .intro-card h3::before {
+            content: "📋";
+        }
+
+        .scoring-rules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .rule-item {
+            background: #FFF8E1;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            font-size: 0.95em;
+        }
+
+        .rule-item strong {
+            color: var(--primary);
+        }
+
+        .constitution-section {
+            background: var(--bg-paper);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            padding: 18px 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .section-header:hover {
+            filter: brightness(1.1);
+        }
+
+        .section-header .toggle-icon {
+            font-size: 1.4em;
+            transition: transform 0.3s;
+        }
+
+        .section-header.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 25px;
+            transition: max-height 0.4s ease;
+        }
+
+        .section-body.collapsed {
+            display: none;
+        }
+
+        .question-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px dashed var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-row:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            flex: 1;
+            min-width: 250px;
+            font-size: 1.05em;
+        }
+
+        .question-text .q-num {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            font-size: 0.85em;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .option-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            transition: all 0.2s;
+            min-width: 60px;
+            background: white;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary-light);
+            background: #FFF3E0;
+        }
+
+        .option-label input {
+            display: none;
+        }
+
+        .option-label.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .option-label .score-num {
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .option-label .score-desc {
+            font-size: 0.75em;
+            opacity: 0.8;
+        }
+
+        .gender-note {
+            font-size: 0.85em;
+            color: #E65100;
+            background: #FFF3E0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .reverse-note {
+            font-size: 0.85em;
+            color: #C62828;
+            background: #FFEBEE;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-cream);
+        }
+
+        #result-panel {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-summary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .result-summary h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .main-constitution {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin: 15px 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .score-table th {
+            background: var(--primary);
+            color: white;
+            padding: 14px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .score-table td {
+            padding: 12px 14px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .score-table tr:hover {
+            background: #FFF8E1;
+        }
+
+        .score-table .const-name {
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .badge-secondary {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .badge-weak {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .badge-none {
+            background: #F5F5F5;
+            color: #757575;
+        }
+
+        .analysis-card {
+            background: var(--bg-paper);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .analysis-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analysis-content {
+            line-height: 2;
+        }
+
+        .analysis-content h4 {
+            color: var(--primary-light);
+            margin: 15px 0 8px 0;
+            font-size: 1.1em;
+        }
+
+        .analysis-content ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .analysis-content li {
+            margin-bottom: 6px;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .food-box {
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .food-box.suitable {
+            background: #E8F5E9;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .food-box.avoid {
+            background: #FFEBEE;
+            border-left: 4px solid #EF5350;
+        }
+
+        .food-box h5 {
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .food-box.suitable h5 {
+            color: #2E7D32;
+        }
+
+        .food-box.avoid h5 {
+            color: #C62828;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .warning-box {
+            background: #FFF3E0;
+            border: 1px solid #FFB74D;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .warning-box .icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        .warning-box p {
+            margin: 0;
+            color: #E65100;
+            font-size: 0.95em;
+        }
+
+        .footer-note {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-medium);
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6em;
+            }
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+            .options {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .option-label {
+                min-width: 50px;
+                padding: 5px 8px;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中医九大体质辨识系统</h1>
+            <p>基于《中医体质分类与判定》标准 | 中西医结合智能分析</p>
+        </header>
+
+        <div class="intro-card">
+            <h3>填写说明</h3>
+            <p style="margin-bottom:15px;color:var(--text-medium);">请根据<strong>近一年</strong>的体验和感觉，回答以下所有问题。每一题按5级评分，选择最符合您实际情况的选项。</p>
+            <div class="scoring-rules">
+                <div class="rule-item">
+                    <strong>评分等级：</strong><br>
+                    1分=没有(根本不)<br>
+                    2分=很少(有一点)<br>
+                    3分=有时(有些)<br>
+                    4分=经常(相当)<br>
+                    5分=总是(非常)
+                </div>
+                <div class="rule-item">
+                    <strong>计分公式：</strong><br>
+                    原始分 = 各条目分值相加<br>
+                    转化分 = [(原始分-条目数)/(条目数×4)]×100
+                </div>
+                <div class="rule-item">
+                    <strong>平和质特殊：</strong><br>
+                    标有*的条目需逆向计分：<br>
+                    1→5, 2→4, 3→3, 4→2, 5→1
+                </div>
+                <div class="rule-item">
+                    <strong>判定标准：</strong><br>
+                    ≥40分：主要体质<br>
+                    30-39分：兼夹体质<br>
+                    &lt;30分：非此体质
+                </div>
+            </div>
+        </div>
+
+        <form id="constitution-form">
+            <!-- 阳虚质 -->
+            <div class="constitution-section" data-type="yangxu" data-count="7">
+                <div class="section-header" style="background: linear-gradient(135deg, #1565C0 0%, #42A5F5 100%);" onclick="toggleSection(this)">
+                    <span>❄️ 阳虚质（7题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您手脚发凉吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您胃脘部、背部或腰膝部怕冷吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您感到怕冷、衣服比别人穿得多吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您比一般人耐受不了寒冷（冬天的寒冷，夏天的冷空调、电扇等）吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您比别人容易患感冒吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您吃(喝)凉的东西会感到不舒服或者怕吃(喝)凉东西吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您受凉或吃(喝)凉的东西后，容易腹泻(拉肚子)吗？</span><div class="options" data-q="7"></div></div>
+                </div>
+            </div>
+
+            <!-- 阴虚质 -->
+            <div class="constitution-section" data-type="yinxu" data-count="8">
+                <div class="section-header" style="background: linear-gradient(135deg, #C62828 0%, #EF5350 100%);" onclick="toggleSection(this)">
+                    <span>🔥 阴虚质（8题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您感到手脚心发热吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您感觉身体、脸上发热吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您皮肤或口唇干吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您口唇的颜色比一般人红吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您容易便秘或大便干燥吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您面部两颧潮红或偏红吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您感到眼睛干涩吗？</span><div class="options" data-q="7"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">8</span>您感到口干咽燥、总想喝水吗？</span><div class="options" data-q="8"></div></div>
+                </div>
+            </div>
+
+            <!-- 气虚质 -->
+            <div class="constitution-section" data-type="qixu" data-count="8">
+                <div class="section-header" style="background: linear-gradient(135deg, #F9A825 0%, #FFCA28 100%); color:#3E2723;" onclick="toggleSection(this)">
+                    <span>💨 气虚质（8题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您容易疲乏吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您容易气短（呼吸短促，接不上气）吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您容易心慌吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您容易头晕或站起时晕眩吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您比别人容易患感冒吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您喜欢安静、懒得说话吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您说话声音低弱无力吗？</span><div class="options" data-q="7"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">8</span>您活动量稍大容易出虚汗吗？</span><div class="options" data-q="8"></div></div>
+                </div>
+            </div>
+
+            <!-- 痰湿质 -->
+            <div class="constitution-section" data-type="tanshi" data-count="8">
+                <div class="section-header" style="background: linear-gradient(135deg, #6D4C41 0%, #A1887F 100%);" onclick="toggleSection(this)">
+                    <span>💧 痰湿质（8题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您感到胸闷或腹部胀满吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您感到身体沉重不轻松或不爽快吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您腹部肥满松软吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您有额部油脂分泌多的现象吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您上眼睑比别人肿(上眼睑有轻微隆起现象)吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您嘴里有黏黏的感觉吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您平时痰多，特别咽喉部总感到有痰堵着吗？</span><div class="options" data-q="7"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">8</span>您活动量稍大容易出虚汗吗？</span><div class="options" data-q="8"></div></div>
+                </div>
+            </div>
+
+            <!-- 湿热质 -->
+            <div class="constitution-section" data-type="shire" data-count="6">
+                <div class="section-header" style="background: linear-gradient(135deg, #E65100 0%, #FF9800 100%);" onclick="toggleSection(this)">
+                    <span>🌡️ 湿热质（6题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您面部或鼻部有油腻感或者油亮发光吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您容易生痤疮或疮疖吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您感到口苦或嘴里有异味吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您大便黏滞不爽、有解不尽的感觉吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您小便时尿道有发热感、尿色浓(深)吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您有下焦湿热的表现吗？（女性：带下色黄；男性：阴囊潮湿）<span class="gender-note">根据性别选一回答</span></span><div class="options" data-q="6"></div></div>
+                </div>
+            </div>
+
+            <!-- 血瘀质 -->
+            <div class="constitution-section" data-type="xueyu" data-count="7">
+                <div class="section-header" style="background: linear-gradient(135deg, #AD1457 0%, #EC407A 100%);" onclick="toggleSection(this)">
+                    <span>🩸 血瘀质（7题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您的皮肤在不知不觉中会出现青紫瘀斑(皮下出血)吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您两颧部有细微红丝吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您身体上哪里疼痛吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您面色晦黯或容易出现褐斑吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您容易有黑眼圈吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您容易忘事(健忘)吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您口唇颜色偏黯吗？</span><div class="options" data-q="7"></div></div>
+                </div>
+            </div>
+
+            <!-- 特禀质 -->
+            <div class="constitution-section" data-type="tebing" data-count="7">
+                <div class="section-header" style="background: linear-gradient(135deg, #00838F 0%, #26C6DA 100%);" onclick="toggleSection(this)">
+                    <span>🌸 特禀质（7题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您没有感冒时也会打喷嚏吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您没有感冒时也会鼻塞、流鼻涕吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您有因季节变化、温度变化或异味等原因而咳喘的现象吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您容易过敏(对药物、食物、气味、花粉或在季节交替、气候变化时)吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您的皮肤容易起荨麻疹(风团、风疹块、风疙瘩)吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您的皮肤因过敏出现过紫癜(紫红色瘀点、瘀斑)吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您的皮肤一抓就红，并出现抓痕吗？</span><div class="options" data-q="7"></div></div>
+                </div>
+            </div>
+
+            <!-- 气郁质 -->
+            <div class="constitution-section" data-type="qiyu" data-count="7">
+                <div class="section-header" style="background: linear-gradient(135deg, #5E35B1 0%, #AB47BC 100%);" onclick="toggleSection(this)">
+                    <span>😔 气郁质（7题）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您感到闷闷不乐、情绪低沉吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您容易精神紧张、焦虑不安吗？</span><div class="options" data-q="2"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您多愁善感、感情脆弱吗？</span><div class="options" data-q="3"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您容易感到害怕或受到惊吓吗？</span><div class="options" data-q="4"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您胁肋部或乳房胀痛吗？</span><div class="options" data-q="5"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您无缘无故叹气吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您咽喉部有异物感,且吐之不出、咽之不下吗？</span><div class="options" data-q="7"></div></div>
+                </div>
+            </div>
+
+            <!-- 平和质 -->
+            <div class="constitution-section" data-type="pinghe" data-count="8" data-reverse="2,3,4,5,7,8">
+                <div class="section-header" style="background: linear-gradient(135deg, #2E7D32 0%, #66BB6A 100%);" onclick="toggleSection(this)">
+                    <span>☯️ 平和质（8题，标*为逆向计分）</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="question-row"><span class="question-text"><span class="q-num">1</span>您精力充沛吗？</span><div class="options" data-q="1"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">2</span>您容易疲乏吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="2" data-reverse="true"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">3</span>您说话声音低弱无力吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="3" data-reverse="true"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">4</span>您感到闷闷不乐、情绪低沉吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="4" data-reverse="true"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">5</span>您比一般人耐受不了寒冷吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="5" data-reverse="true"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">6</span>您能适应外界自然和社会环境的变化吗？</span><div class="options" data-q="6"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">7</span>您容易失眠吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="7" data-reverse="true"></div></div>
+                    <div class="question-row"><span class="question-text"><span class="q-num">8</span>您容易忘事（健忘）吗？<span class="reverse-note">*逆向计分</span></span><div class="options" data-q="8" data-reverse="true"></div></div>
+                </div>
+            </div>
+        </form>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="calculateResult()">🧮 开始计算体质</button>
+            <button class="btn btn-secondary" onclick="resetForm()">🔄 重置问卷</button>
+        </div>
+
+        <div id="result-panel">
+            <div class="result-summary">
+                <h2>🎯 体质辨识结果</h2>
+                <div id="main-result" class="main-constitution"></div>
+                <div id="sub-result" style="font-size:1.1em;opacity:0.9;"></div>
+            </div>
+
+            <div class="intro-card">
+                <h3>📊 各体质得分明细</h3>
+                <table class="score-table">
+                    <thead>
+                        <tr><th>体质类型</th><th>原始分</th><th>转化分</th><th>判定结果</th></tr>
+                    </thead>
+                    <tbody id="score-tbody"></tbody>
+                </table>
+            </div>
+
+            <div id="analysis-container"></div>
+
+            <div class="warning-box">
+                <span class="icon">⚠️</span>
+                <p><strong>免责声明：</strong>本系统仅作中医体质辨识参考，不能替代专业医疗诊断。如有身体不适，请及时就医，遵医嘱治疗。体质调理需因人而异，建议在专业中医师指导下进行。</p>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <p>中医体质辨识系统 | 基于《中医体质分类与判定》标准（中华中医药学会）</p>
+        </div>
+    </div>
+
+    <script>
+        // 生成选项HTML
+        const scoreLabels = ["", "没有(根本不)", "很少(有一点)", "有时(有些)", "经常(相当)", "总是(非常)"];
+
+        document.querySelectorAll('.options').forEach(optContainer => {
+            let html = '';
+            for(let i=1; i<=5; i++) {
+                const name = optContainer.closest('.constitution-section').dataset.type + '_' + optContainer.dataset.q;
+                html += `<label class="option-label" onclick="selectOption(this)">
+                    <input type="radio" name="${name}" value="${i}">
+                    <span class="score-num">${i}</span>
+                    <span class="score-desc">${scoreLabels[i].substring(0,2)}</span>
+                </label>`;
+            }
+            optContainer.innerHTML = html;
+        });
+
+        function selectOption(label) {
+            const container = label.parentElement;
+            container.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+            label.classList.add('selected');
+            label.querySelector('input').checked = true;
+        }
+
+        function toggleSection(header) {
+            const body = header.nextElementSibling;
+            header.classList.toggle('collapsed');
+            body.classList.toggle('collapsed');
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+            document.getElementById('result-panel').style.display = 'none';
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+
+        const constitutionData = {
+            pinghe: {
+                name: "平和质",
+                color: "#2E7D32",
+                icon: "☯️",
+                analysis: {
+                    features: "平和质是中医最理想的体质状态，阴阳气血调和，体态适中，面色红润，精力充沛。",
+                    modern: "从现代医学角度看，平和质者免疫功能良好，内分泌稳定，自主神经调节功能正常，代谢水平处于最佳状态。",
+                    manifestations: [
+                        "面色红润，目光有神",
+                        "精力充沛，不易疲劳",
+                        "睡眠良好，食欲正常",
+                        "二便通畅，舌淡红苔薄白",
+                        "性格开朗，适应能力强"
+                    ],
+                    notes: [
+                        "保持规律作息，避免熬夜",
+                        "饮食有节，不偏食不暴饮暴食",
+                        "适度运动，保持身心愉悦",
+                        "顺应四时变化，适时调整起居"
+                    ],
+                    suitable: "五谷杂粮、新鲜蔬果、鱼肉蛋奶均衡摄入。推荐：小米、燕麦、山药、红枣、核桃、鱼类、豆制品。",
+                    avoid: "无需特别忌口，但应避免长期偏食辛辣、油腻、生冷食物。",
+                    behaviorSuitable: "太极拳、八段锦、散步、游泳、瑜伽等温和有氧运动。保持社交活动，培养兴趣爱好。",
+                    behaviorAvoid: "避免过度劳累、长期精神紧张、熬夜、久坐不动等不良生活方式。"
+                }
+            },
+            yangxu: {
+                name: "阳虚质",
+                color: "#1565C0",
+                icon: "❄️",
+                analysis: {
+                    features: "阳虚质以阳气不足、畏寒怕冷为主要特征。人体阳气具有温煦、推动、防御等功能，阳虚则温煦失职。",
+                    modern: "现代医学认为与甲状腺功能减退、肾上腺皮质功能低下、基础代谢率降低、末梢循环障碍等有关。",
+                    manifestations: [
+                        "平素怕冷，手足不温",
+                        "喜热饮食，精神不振",
+                        "睡眠偏多，大便稀溏",
+                        "舌淡胖嫩，边有齿痕",
+                        "性格多沉静、内向"
+                    ],
+                    notes: [
+                        "注意保暖，尤其腰腹、下肢部位",
+                        "避免长时间待在空调房或寒冷环境",
+                        "适当晒太阳，选择向阳居住环境",
+                        "夏季亦不可贪凉，少食冷饮"
+                    ],
+                    suitable: "温补阳气的食物：羊肉、牛肉、鸡肉、韭菜、洋葱、大蒜、生姜、桂圆、核桃、栗子、荔枝、樱桃。可适当饮用红茶、普洱茶。",
+                    avoid: "生冷寒凉食物：西瓜、苦瓜、绿豆、冷饮、生鱼片、螃蟹、田螺、绿茶、菊花茶。",
+                    behaviorSuitable: "温和运动如慢跑、快走、太极拳、八段锦。多晒太阳，艾灸关元、气海、足三里等穴位。温水泡脚（可加生姜、艾叶）。",
+                    behaviorAvoid: "避免剧烈运动大汗伤阳、长时间游泳（尤其冷水）、熬夜、过度劳累、久坐湿地、过度房事。"
+                }
+            },
+            yinxu: {
+                name: "阴虚质",
+                color: "#C62828",
+                icon: "🔥",
+                analysis: {
+                    features: "阴虚质以阴液亏少、口燥咽干、手足心热等虚热表现为主要特征。阴不制阳，虚热内生。",
+                    modern: "现代医学认为与自主神经功能紊乱（交感亢进）、内分泌失调、慢性炎症状态、维生素缺乏等有关。",
+                    manifestations: [
+                        "手足心热，口燥咽干",
+                        "鼻微干，喜冷饮",
+                        "大便干燥，小便短黄",
+                        "舌红少津，少苔或无苔",
+                        "性格急躁，外向好动"
+                    ],
+                    notes: [
+                        "避免熬夜，保证充足睡眠（养阴关键）",
+                        "避免高温环境，夏季注意防暑",
+                        "节制房事，以防耗伤阴精",
+                        "保持情绪稳定，避免急躁发怒"
+                    ],
+                    suitable: "滋阴润燥食物：银耳、百合、梨、荸荠、莲藕、鸭肉、猪肉、甲鱼、黑芝麻、枸杞、桑葚、麦冬、玉竹。可饮用绿茶、菊花茶、枸杞茶。",
+                    avoid: "辛辣温燥食物：辣椒、花椒、生姜、葱、蒜、羊肉、韭菜、龙眼、荔枝、榴莲。忌烟酒、咖啡。",
+                    behaviorSuitable: "中小强度间歇性运动：游泳、太极拳、瑜伽、散步。避免大汗，及时补充水分。可练习静坐、冥想以安神养阴。",
+                    behaviorAvoid: "避免剧烈运动大量出汗（汗为心液）、高温桑拿、熬夜、情绪激动、长时间暴晒。"
+                }
+            },
+            qixu: {
+                name: "气虚质",
+                color: "#F9A825",
+                icon: "💨",
+                analysis: {
+                    features: "气虚质以元气不足、疲乏气短、自汗等为主要特征。气有推动、温煦、防御、固摄、气化等功能。",
+                    modern: "现代医学认为与免疫功能低下、心肺功能减弱、慢性疲劳综合征、贫血、肌少症等有关。",
+                    manifestations: [
+                        "平素语音低弱，气短懒言",
+                        "容易疲乏，精神不振",
+                        "易出汗，舌淡红，舌边有齿痕",
+                        "容易感冒，病后康复缓慢",
+                        "性格内向，不喜冒险"
+                    ],
+                    notes: [
+                        "避免过度劳累，劳逸结合",
+                        "注意气候变化，及时增减衣物防感冒",
+                        "避免剧烈汗出，防止气随汗脱",
+                        "保持规律作息，避免熬夜耗气"
+                    ],
+                    suitable: "益气健脾食物：山药、大枣、黄芪、党参、粳米、糯米、小米、鸡肉、牛肉、鲫鱼、南瓜、土豆、香菇。可饮用黄芪红枣茶。",
+                    avoid: "耗气破气食物：生萝卜、空心菜、槟榔、山楂（过量）、薄荷、大蒜（过量）。避免生冷伤脾。",
+                    behaviorSuitable: "柔和运动：太极拳、八段锦、散步、慢跑。避免大汗，循序渐进增加运动量。可按摩足三里、气海穴。",
+                    behaviorAvoid: "避免剧烈运动、长时间高强度工作、过度思虑（思伤脾）、熬夜、久坐久卧（久卧伤气）。"
+                }
+            },
+            tanshi: {
+                name: "痰湿质",
+                color: "#6D4C41",
+                icon: "💧",
+                analysis: {
+                    features: "痰湿质以痰湿凝聚、形体肥胖、腹部肥满、口黏苔腻等为主要特征。脾失健运，水湿内停，聚而成痰。",
+                    modern: "现代医学认为与代谢综合征、肥胖症、胰岛素抵抗、高脂血症、脂肪肝、多囊卵巢综合征等密切相关。",
+                    manifestations: [
+                        "面部皮肤油脂较多，多汗且黏",
+                        "胸闷，痰多，口甜腻或淡",
+                        "喜食肥甘甜黏，苔腻，脉滑",
+                        "形体肥胖，腹部肥满松软",
+                        "性格温和稳重，善于忍耐"
+                    ],
+                    notes: [
+                        "控制体重，避免肥胖加重痰湿",
+                        "居住环境宜干燥通风，避免潮湿",
+                        "衣着宽松透气，避免紧身衣物",
+                        "定期体检，关注血糖、血脂、血压"
+                    ],
+                    suitable: "健脾利湿化痰食物：薏苡仁、赤小豆、冬瓜、荷叶、白萝卜、海带、紫菜、洋葱、大蒜、鲫鱼、鲤鱼、扁豆、茯苓。可饮用陈皮普洱茶、荷叶茶。",
+                    avoid: "肥甘厚腻、甜黏油炸食物：肥肉、动物内脏、奶油蛋糕、巧克力、糯米、年糕、酒类（尤其啤酒）。",
+                    behaviorSuitable: "较长时间有氧运动：快走、慢跑、游泳、骑自行车。出汗有助于祛湿。避免久坐，每小时起身活动。",
+                    behaviorAvoid: "避免久坐久卧、暴饮暴食、熬夜、居住潮湿环境、过度安逸少动。"
+                }
+            },
+            shire: {
+                name: "湿热质",
+                color: "#E65100",
+                icon: "🌡️",
+                analysis: {
+                    features: "湿热质以湿热内蕴、面垢油光、口苦苔黄腻等为主要特征。湿与热结，蕴结于体内，下注下焦。",
+                    modern: "现代医学认为与慢性炎症、皮肤油脂分泌旺盛、痤疮、泌尿系统感染、肝胆疾病、代谢紊乱、生殖系统炎症等有关。",
+                    manifestations: [
+                        "面垢油光，易生痤疮粉刺",
+                        "口苦口干，身重困倦",
+                        "大便黏滞不畅或燥结，小便短黄",
+                        "女性带下色黄，男性阴囊潮湿",
+                        "舌质偏红，苔黄腻",
+                        "性格多急躁易怒"
+                    ],
+                    notes: [
+                        "保持皮肤清洁，避免毛孔堵塞",
+                        "注意个人卫生，勤换内衣",
+                        "避免高温潮湿环境",
+                        "保持大便通畅，及时排出湿热"
+                    ],
+                    suitable: "清热利湿食物：绿豆、苦瓜、冬瓜、丝瓜、芹菜、莲藕、荸荠、薏米、赤小豆、鸭肉、鲫鱼、绿茶、菊花茶、金银花茶。",
+                    avoid: "辛辣燥热、肥甘厚味：辣椒、花椒、生姜、羊肉、狗肉、龙眼、荔枝、榴莲、油炸食品、烧烤、酒类（尤其白酒）。",
+                    behaviorSuitable: "大运动量运动：长跑、游泳、爬山、球类运动。通过出汗排出湿热。保持规律作息，避免熬夜。",
+                    behaviorAvoid: "避免熬夜（助热）、酗酒、辛辣饮食、长时间处于湿热环境、情绪压抑（肝郁化火）。"
+                }
+            },
+            xueyu: {
+                name: "血瘀质",
+                color: "#AD1457",
+                icon: "🩸",
+                analysis: {
+                    features: "血瘀质以血行不畅、肤色晦黯、舌质紫黯等为主要特征。血液运行迟缓或停滞，瘀阻脉络。",
+                    modern: "现代医学认为与微循环障碍、血液黏稠度增高、血小板聚集、血栓形成倾向、慢性缺氧、组织纤维化等有关。",
+                    manifestations: [
+                        "肤色晦黯，色素沉着，容易出现瘀斑",
+                        "口唇黯淡，舌黯或有瘀点",
+                        "舌下络脉紫黯或增粗",
+                        "易烦，健忘",
+                        "不耐受寒邪"
+                    ],
+                    notes: [
+                        "注意保暖，寒则血凝",
+                        "避免外伤，防止出血后瘀血难消",
+                        "保持情绪舒畅，气滞则血瘀",
+                        "定期体检，关注心脑血管健康"
+                    ],
+                    suitable: "活血化瘀食物：山楂、黑木耳、洋葱、大蒜、生姜、醋、玫瑰花、红花（少量）、桃仁、红糖、黄酒（少量）、鱼类。可饮用玫瑰花茶、山楂茶。",
+                    avoid: "寒凉收涩食物：冷饮、生冷瓜果（过量）、乌梅、柿子、苦瓜。避免高盐高脂饮食加重血液黏稠。",
+                    behaviorSuitable: "促进气血运行的运动：太极拳、八段锦、舞蹈、快走、游泳。可配合推拿按摩、刮痧、拔罐（需专业人士操作）。",
+                    behaviorAvoid: "避免久坐久站（影响血液循环）、情绪抑郁（气滞血瘀）、寒冷刺激、过度劳累。"
+                }
+            },
+            tebing: {
+                name: "特禀质",
+                color: "#00838F",
+                icon: "🌸",
+                analysis: {
+                    features: "特禀质以先天失常、生理缺陷、过敏反应等为主要特征。多与先天禀赋不足、遗传有关。",
+                    modern: "现代医学认为与过敏体质（特应性体质）、免疫球蛋白E（IgE）介导的I型超敏反应、遗传易感性、肠道屏障功能异常等有关。",
+                    manifestations: [
+                        "过敏体质，易患过敏性鼻炎、哮喘、荨麻疹等",
+                        "对药物、食物、气味、花粉等过敏",
+                        "皮肤易出现抓痕、紫癜",
+                        "适应能力差，易引发宿疾",
+                        "遗传性疾病或先天性疾病"
+                    ],
+                    notes: [
+                        "明确过敏原，尽量避免接触",
+                        "保持居住环境清洁，减少尘螨",
+                        "季节交替时加强防护",
+                        "随身携带抗过敏药物（遵医嘱）"
+                    ],
+                    suitable: "益气固表食物：山药、大枣、黄芪、党参、粳米、蜂蜜（确认不过敏）、益生菌食品。饮食宜清淡、均衡，逐步建立耐受。",
+                    avoid: "明确过敏的食物（因人而异）。常见易过敏食物：海鲜、花生、牛奶、鸡蛋、芒果、菠萝、坚果。避免辛辣刺激、生冷食物。",
+                    behaviorSuitable: "适度运动增强体质：游泳（注意水质）、太极拳、瑜伽。保持规律作息，增强免疫力。可按摩足三里、肺俞穴。",
+                    behaviorAvoid: "避免接触已知过敏原、剧烈运动后受凉、情绪波动过大、滥用药物（尤其抗生素）、过度清洁破坏皮肤屏障。"
+                }
+            },
+            qiyu: {
+                name: "气郁质",
+                color: "#5E35B1",
+                icon: "😔",
+                analysis: {
+                    features: "气郁质以气机郁滞、神情抑郁、忧虑脆弱等为主要特征。肝失疏泄，气机不畅。",
+                    modern: "现代医学认为与抑郁症、焦虑症、自主神经功能紊乱、内分泌失调（尤其甲状腺、性腺）、慢性疼痛综合征、肠易激综合征等有关。",
+                    manifestations: [
+                        "神情抑郁，情感脆弱，烦闷不乐",
+                        "胸胁胀痛，善太息（叹气）",
+                        "咽喉部有异物感（梅核气）",
+                        "舌淡红，苔薄白，脉弦",
+                        "性格内向不稳定，敏感多虑"
+                    ],
+                    notes: [
+                        "调畅情志，保持心情舒畅最关键",
+                        "培养兴趣爱好，转移注意力",
+                        "多与朋友交流，避免独处过久",
+                        "保证充足睡眠，避免熬夜伤肝"
+                    ],
+                    suitable: "疏肝理气食物：玫瑰花、茉莉花、佛手、柑橘、橙子、柚子、萝卜、洋葱、芹菜、荞麦、高粱、蘑菇。可饮用玫瑰花茶、茉莉花茶、佛手茶。",
+                    avoid: "收敛酸涩食物：乌梅、五味子、李子、醋（过量）。避免浓茶、咖啡、酒精等刺激性饮品。少食油腻碍胃之物。",
+                    behaviorSuitable: "户外活动：登山、跑步、游泳、团体运动。多晒太阳（促进血清素分泌）。听音乐、绘画、书法等艺术活动。可按摩太冲、期门、膻中穴。",
+                    behaviorAvoid: "避免长期独处、过度思虑、情绪压抑、熬夜（尤其子时23:00-1:00）、久坐不动、过度使用电子产品。"
+                }
+            }
+        };
+
+        function calculateResult() {
+            const sections = document.querySelectorAll('.constitution-section');
+            const results = {};
+            let allAnswered = true;
+            let firstUnanswered = null;
+
+            sections.forEach(section => {
+                const type = section.dataset.type;
+                const count = parseInt(section.dataset.count);
+                const reverseQs = section.dataset.reverse ? section.dataset.reverse.split(',').map(Number) : [];
+                let rawScore = 0;
+                let answered = 0;
+
+                for(let i=1; i<=count; i++) {
+                    const radios = document.getElementsByName(type + '_' + i);
+                    let checked = false;
+                    for(let r of radios) {
+                        if(r.checked) {
+                            let val = parseInt(r.value);
+                            if(reverseQs.includes(i)) {
+                                val = 6 - val; // 逆向计分 1->5, 2->4, etc.
+                            }
+                            rawScore += val;
+                            checked = true;
+                            answered++;
+                            break;
+                        }
+                    }
+                }
+
+                if(answered < count) {
+                    allAnswered = false;
+                    if(!firstUnanswered) firstUnanswered = section;
+                }
+
+                const transformScore = ((rawScore - count) / (count * 4)) * 100;
+                results[type] = {
+                    raw: rawScore,
+                    transform: Math.round(transformScore * 10) / 10,
+                    count: count
+                };
+            });
+
+            if(!allAnswered) {
+                alert('请完成所有题目后再进行计算！');
+                if(firstUnanswered) {
+                    firstUnanswered.scrollIntoView({behavior:'smooth', block:'center'});
+                    firstUnanswered.querySelector('.section-header').classList.remove('collapsed');
+                    firstUnanswered.querySelector('.section-body').classList.remove('collapsed');
+                }
+                return;
+            }
+
+            // 判定体质
+            let mainTypes = [];
+            let subTypes = [];
+            let pingheResult = '';
+
+            const pinghe = results.pinghe;
+            const others = Object.keys(results).filter(k => k !== 'pinghe');
+            const otherScores = others.map(k => results[k].transform);
+            const maxOther = Math.max(...otherScores);
+
+            // 平和质判定
+            if(pinghe.transform >= 60) {
+                if(maxOther < 30) {
+                    pingheResult = '平和质';
+                } else if(maxOther < 40) {
+                    pingheResult = '基本是平和质';
+                } else {
+                    pingheResult = '';
+                }
+            }
+
+            // 偏颇体质判定
+            others.forEach(type => {
+                if(results[type].transform >= 40) {
+                    mainTypes.push(type);
+                } else if(results[type].transform >= 30) {
+                    subTypes.push(type);
+                }
+            });
+
+            // 显示结果
+            const resultPanel = document.getElementById('result-panel');
+            const mainResult = document.getElementById('main-result');
+            const subResult = document.getElementById('sub-result');
+
+            let resultText = '';
+            let resultColor = '';
+
+            if(pingheResult === '平和质') {
+                resultText = '☯️ 平和质（健康体质）';
+                resultColor = '#2E7D32';
+            } else if(pingheResult === '基本是平和质') {
+                resultText = '☯️ 基本是平和质';
+                resultColor = '#66BB6A';
+            } else if(mainTypes.length > 0) {
+                const names = mainTypes.map(t => constitutionData[t].icon + ' ' + constitutionData[t].name).join(' + ');
+                resultText = names;
+                resultColor = constitutionData[mainTypes[0]].color;
+            } else if(subTypes.length > 0) {
+                const names = subTypes.map(t => constitutionData[t].icon + ' ' + constitutionData[t].name).join(' + ');
+                resultText = names + '（倾向）';
+                resultColor = '#757575';
+            } else {
+                resultText = '未判定出明显体质偏向';
+                resultColor = '#757575';
+            }
+
+            mainResult.textContent = resultText;
+            mainResult.style.color = resultColor;
+
+            let subText = '';
+            if(pingheResult && mainTypes.length > 0) {
+                subText = '平和质为主，兼有：' + mainTypes.map(t => constitutionData[t].name).join('、');
+            } else if(mainTypes.length > 1) {
+                subText = '主要体质：' + mainTypes.map(t => constitutionData[t].name).join('、');
+                if(subTypes.length > 0) {
+                    subText += ' | 兼夹体质：' + subTypes.map(t => constitutionData[t].name).join('、');
+                }
+            } else if(subTypes.length > 0 && mainTypes.length === 0) {
+                subText = '倾向体质：' + subTypes.map(t => constitutionData[t].name).join('、') + '（建议关注调理）';
+            } else if(pingheResult) {
+                subText = '恭喜您，体质状态良好，请继续保持！';
+            }
+            subResult.textContent = subText;
+
+            // 分数表格
+            const tbody = document.getElementById('score-tbody');
+            tbody.innerHTML = '';
+            const typeOrder = ['pinghe','yangxu','yinxu','qixu','tanshi','shire','xueyu','tebing','qiyu'];
+            typeOrder.forEach(type => {
+                const data = constitutionData[type];
+                const score = results[type];
+                let badge = '';
+                let badgeClass = '';
+
+                if(type === 'pinghe') {
+                    if(score.transform >= 60) {
+                        if(maxOther < 30) {
+                            badge = '平和质'; badgeClass = 'badge-primary';
+                        } else if(maxOther < 40) {
+                            badge = '基本是平和质'; badgeClass = 'badge-secondary';
+                        } else {
+                            badge = '非平和质'; badgeClass = 'badge-none';
+                        }
+                    } else {
+                        badge = '非平和质'; badgeClass = 'badge-none';
+                    }
+                } else {
+                    if(score.transform >= 40) {
+                        badge = '是此体质'; badgeClass = 'badge-primary';
+                    } else if(score.transform >= 30) {
+                        badge = '倾向是'; badgeClass = 'badge-weak';
+                    } else {
+                        badge = '否'; badgeClass = 'badge-none';
+                    }
+                }
+
+                const barColor = data.color;
+                const barWidth = Math.min(score.transform, 100);
+
+                tbody.innerHTML += `<tr>
+                    <td class="const-name">${data.icon} ${data.name}</td>
+                    <td>${score.raw}/${score.count*5}</td>
+                    <td>
+                        <div style="font-weight:700;color:${barColor}">${score.transform}分</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${barWidth}%;background:${barColor}"></div></div>
+                    </td>
+                    <td><span class="badge ${badgeClass}">${badge}</span></td>
+                </tr>`;
+            });
+
+            // 生成分析报告
+            const analysisContainer = document.getElementById('analysis-container');
+            analysisContainer.innerHTML = '';
+
+            const typesToAnalyze = [...mainTypes, ...subTypes];
+            if(pingheResult === '平和质' || pingheResult === '基本是平和质') {
+                typesToAnalyze.unshift('pinghe');
+            }
+
+            if(typesToAnalyze.length === 0) {
+                typesToAnalyze.push('pinghe');
+            }
+
+            typesToAnalyze.forEach((type, idx) => {
+                const data = constitutionData[type];
+                const analysis = data.analysis;
+                const score = results[type].transform;
+                const isMain = results[type].transform >= 40;
+
+                analysisContainer.innerHTML += `
+                <div class="analysis-card" style="border-top: 4px solid ${data.color}">
+                    <h3 style="color:${data.color}">${data.icon} ${data.name}分析报告 ${isMain ? '<span style="font-size:0.7em;background:'+data.color+';color:white;padding:2px 10px;border-radius:10px;">主要体质</span>' : '<span style="font-size:0.7em;background:#E0E0E0;color:#757575;padding:2px 10px;border-radius:10px;">倾向体质</span>'} <span style="font-size:0.7em;color:#999">转化分：${score}分</span></h3>
+                    <div class="analysis-content">
+                        <h4>📌 体质特征</h4>
+                        <p>${analysis.features}</p>
+
+                        <h4>🔬 现代医学视角</h4>
+                        <p>${analysis.modern}</p>
+
+                        <h4>🩺 常见表现</h4>
+                        <ul>
+                            ${analysis.manifestations.map(m => `<li>${m}</li>`).join('')}
+                        </ul>
+
+                        <h4>⚠️ 日常注意事项</h4>
+                        <ul>
+                            ${analysis.notes.map(n => `<li>${n}</li>`).join('')}
+                        </ul>
+
+                        <div class="food-grid">
+                            <div class="food-box suitable">
+                                <h5>✅ 适宜食物</h5>
+                                <p>${analysis.suitable}</p>
+                            </div>
+                            <div class="food-box avoid">
+                                <h5>❌ 忌讳食物</h5>
+                                <p>${analysis.avoid}</p>
+                            </div>
+                        </div>
+
+                        <h4 style="margin-top:20px">🏃 行为指导</h4>
+                        <p><strong>适宜：</strong>${analysis.behaviorSuitable}</p>
+                        <p style="margin-top:8px"><strong>忌讳：</strong>${analysis.behaviorAvoid}</p>
+                    </div>
+                </div>`;
+            });
+
+            resultPanel.style.display = 'block';
+            resultPanel.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+    </script>
+</body>
+</html>
